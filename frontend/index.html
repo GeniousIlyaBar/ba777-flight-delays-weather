@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delay Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE class presentation: calm, ordered, graphics desk clarity
+   IDEA a clear flying day: sky from deep navy at altitude down to pale morning blue, one shade per section
+   PICTURE delays by departure hour drawn on the sky gradient, bars brightening as the day gets worse
+   COLOUR nine blues from navy #031a4a to mist #eef4ff; coral only where a flight goes wrong
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT laptop: title and figures over a full width chart; sections alternate shades; phone stacks */
+:root{color-scheme:light dark;--b9:#031a4a;--b8:#062b73;--b7:#0a3f9e;--b6:#0b57d0;--b5:#2f7bf0;--b4:#5d9cff;--b3:#9cc4ff;--b2:#cfe1ff;--b1:#eef4ff;--coral:#ff6b57;--bg:light-dark(#ffffff,#04112b);--ink:light-dark(#0a1733,#e9f0ff);--mut:light-dark(#4a5a7d,#a9badc);--line:light-dark(#d9e4f7,#18305e);--card:light-dark(#ffffff,#0a1d44);--mist:light-dark(#eef4ff,#061838);--acc:light-dark(#0b57d0,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,3.8vw,42px)}h3{font-size:21px;line-height:1.2}
+p{margin:0}a{color:var(--acc)}button,select,input{font:inherit}
+.band{padding-block:clamp(44px,6vw,84px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:end;margin-bottom:28px}
+.sh p{color:var(--mut);font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(6,43,115,.06),0 8px 24px rgba(6,43,115,.06)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+:focus-visible{outline:3px solid var(--b4);outline-offset:2px}
+@media(max-width:760px){.sh{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--b9) 92%,transparent);backdrop-filter:blur(8px);color:#fff}
+.nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.brand{font:700 17px "Inter Tight",sans-serif;display:flex;align-items:center;gap:10px;margin-right:auto;white-space:nowrap}
+.brand i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--b5),var(--b7))}
+.brand svg{width:18px;height:18px}
+.nav nav{display:flex;gap:2px}
+.nav nav a{color:var(--b2);text-decoration:none;padding:9px 13px;border-radius:9px;font-size:15px;white-space:nowrap}
+.nav nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+@media(max-width:620px){.nav nav{width:100%;overflow-x:auto}.nav nav a{flex:none;padding:8px 10px}}
+</style>
+<header class="nav"><div class="wrap">
+  <div class="brand"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5z"/></svg></i>Delay Check</div>
+  <nav aria-label="Sections"><a href="#findings">Findings</a><a href="#check">Check a flight</a><a href="#stories">Dashboards</a><a href="#act">Takeaways</a><a href="https://public.tableau.com/app/profile/danyang.qin/viz/2025USFlightDisruptions-TravelersandAirlines-TeamB05/OverviewDashboard" target="_blank" rel="noopener">Tableau</a></nav>
+</div></header>
+
+<style>
+.hero{background:linear-gradient(170deg,var(--b9) 0%,var(--b8) 30%,var(--b6) 75%,var(--b5) 100%);color:#fff;padding-bottom:0;position:relative}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,54px)}
+.hero .sub{color:var(--b2);margin-top:16px;font-size:17px;max-width:54ch}
+.cta{display:inline-flex;align-items:center;min-height:48px;margin-top:22px;padding:10px 22px;border-radius:12px;background:#fff;color:var(--b8);font-weight:600;text-decoration:none;box-shadow:0 6px 20px rgba(3,26,74,.3)}
+.cta:hover{background:var(--b1)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.figs div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.figs b{display:block;font:700 clamp(24px,2.8vw,32px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs span{color:var(--b3);font-size:14px}
+.figs .d b{color:#ffb4a9}
+.chartcard{margin-top:clamp(28px,4vw,44px);padding:20px 20px 8px;border-radius:20px 20px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-bottom:0}
+.hcap{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;color:var(--b3);font-size:14px}
+.hcap strong{color:#fff;font:600 18px "Inter Tight",sans-serif}
+#hour{min-height:290px;margin-top:6px}
+#hour text{font:13px Inter,sans-serif;fill:var(--b2)}
+#hour .v{font:700 15px "Inter Tight",sans-serif;fill:#fff}
+@media(max-width:820px){.hero .top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero band" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Will your flight be late?</h1>
+      <p class="sub">One in four U.S. flights misses its arrival time. We matched 7 million flights to the weather at their departure airport to learn when, where and why delays happen, then built a checker that estimates yours.</p>
+      <a class="cta" href="#check">Check your flight</a>
+    </div>
+    <div class="figs">
+      <div><b>7.0M</b><span>flights in 2025</span></div>
+      <div><b>76.34%</b><span>arrived on time</span></div>
+      <div class="d"><b>21.92%</b><span>arrived 15+ min late</span></div>
+      <div><b>1.47%</b><span>cancelled</span></div>
+    </div>
+  </div>
+  <div class="chartcard">
+    <div class="hcap"><strong>Delays build all day, from 9% at 5 AM to 33% at 7 PM</strong><span>Share of flights arriving 15+ min late, by scheduled departure hour</span></div>
+    <div class="fig" id="hour"><svg id="hourSvg" role="img" aria-label="Delay rate by scheduled departure hour"></svg></div>
+  </div>
+</div></section>
+
+<style>
+.find{background:var(--mist)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);width:fit-content;max-width:100%}
+.tab{min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-weight:600}
+.tab:hover{color:var(--ink);background:var(--mist)}
+.tab[aria-selected=true]{background:linear-gradient(135deg,var(--b6),var(--b7));color:#fff}
+.panel{margin-top:18px;padding:clamp(20px,3vw,34px)}
+.ph3{display:flex;justify-content:space-between;align-items:baseline;gap:8px 20px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.ph3 h3{font-size:clamp(22px,2.4vw,28px)}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,4vw,48px);margin-top:22px}
+.ct{font-weight:600;margin-bottom:10px}
+.ct small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+.br{display:grid;grid-template-columns:10em minmax(0,1fr) 4.3em;gap:10px;align-items:center;padding:4px 0;font-size:15px}
+.bl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt{height:18px;background:light-dark(#e6effd,#0f2752);border-radius:5px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:5px}
+.bv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;align-items:end;height:200px;padding-top:22px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col i{width:100%;max-width:44px;border-radius:5px 5px 0 0}
+.col em{font-style:normal;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut);margin-bottom:4px;white-space:nowrap}
+.col.hi em{color:var(--ink);font-weight:700}
+.cl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;font-size:13px;color:var(--mut);text-align:center;margin-top:6px}
+.do{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.do p{font-size:15px;padding:14px 16px;border-radius:12px}
+.do b{display:block;font-family:"Inter Tight",sans-serif;font-size:15px;margin-bottom:2px}
+.do .t{background:light-dark(#e3eeff,#0d2a5c)}.do .a{background:light-dark(#d4e3fb,#11336d)}
+.do .t b{color:var(--acc)}.do .a b{color:light-dark(#062b73,#b9d4ff)}
+.note2{font-size:14px;color:var(--mut);margin-top:12px}
+@media(max-width:760px){.br{grid-template-columns:8.5em minmax(0,1fr) 4.3em}.pgrid,.do{grid-template-columns:minmax(0,1fr)}.cols{height:170px}.col em{font-size:11px}.tab{padding:8px 12px}}
+</style>
+<section class="band find" id="findings"><div class="wrap">
+  <div class="sh"><h2>What the data says</h2><p>Four findings from our analysis. Each ends with one move for travelers and one for airlines.</p></div>
+  <div class="tabs" role="tablist" aria-label="Findings">
+    <button class="tab" role="tab" id="t-weather" aria-selected="true" data-k="weather">Weather</button>
+    <button class="tab" role="tab" id="t-timing" aria-selected="false" data-k="timing">Month and day</button>
+    <button class="tab" role="tab" id="t-holiday" aria-selected="false" data-k="holiday">Holidays</button>
+    <button class="tab" role="tab" id="t-airline" aria-selected="false" data-k="airline">Airlines and airports</button>
+  </div>
+  <div class="panel card" id="panel" role="tabpanel" aria-live="polite"></div>
+</div></section>
+
+<style>
+.chk{background:linear-gradient(165deg,var(--b7),var(--b6) 55%,var(--b5));color:#fff}
+.chk .sh p{color:var(--b2)}
+.cgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,2.5vw,28px);align-items:start}
+.form,.res{padding:clamp(18px,2.5vw,28px);color:var(--ink)}
+.f{margin-bottom:16px}
+.f label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px;margin-bottom:6px}
+.f label output{color:var(--acc);white-space:nowrap}
+select{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+select:hover,input[type=date]:hover{border-color:var(--b4)}
+input[type=date]{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7}
+.tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:light-dark(#e3eeff,#12306a);color:var(--acc);font-size:13px}
+input[type=range]{width:100%;height:44px;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--b3),var(--b5),var(--b8))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--b3),var(--b5),var(--b8))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--b6);margin-top:-9px;cursor:pointer;box-shadow:0 2px 6px rgba(6,43,115,.3)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--b6);cursor:pointer}
+.pre{display:flex;gap:8px;flex-wrap:wrap}
+.pre button{min-height:44px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--mist);color:var(--ink);cursor:pointer;font-size:14px}
+.pre button:hover{border-color:var(--b4);background:light-dark(#e1ecff,#10295a)}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:18px;border-radius:14px;background:linear-gradient(135deg,var(--b8),var(--b6));color:#fff}
+.pass .k{font-size:14px;color:var(--b2)}
+.big{font:700 clamp(44px,6vw,66px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;white-space:nowrap;margin-top:4px}
+#rname{font-weight:600;margin-top:6px;color:var(--b1)}
+.stat{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.stat.lo{background:#d9f2e3;color:#0b5130}.stat.md{background:#fff0c9;color:#6b4a00}.stat.hi{background:#ffe1dc;color:#8a1a0b}
+.fh,.frow{display:grid;grid-template-columns:minmax(0,1fr) 4.3em 4.3em;gap:10px}
+.fh{font-size:13px;color:var(--mut);margin-top:16px}.fh span{text-align:right}
+.frow{align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.frow .n{font-weight:600}.frow .n small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.frow .bt{position:relative;height:10px;margin-top:6px;overflow:visible}
+.frow .bt s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6}
+.frow .bv.c{color:var(--mut);font-weight:500}
+.swap{margin-top:16px}.swap ul{margin:6px 0 0;padding-left:20px}.swap li{margin:5px 0;font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+</style>
+<section class="band chk" id="check"><div class="wrap">
+  <div class="sh"><h2>Check your flight home</h2><p>Pick your airport, airline, date, departure time and the forecast. The estimate combines all of them; each bar shows one choice against the 21.92% average (dark tick).</p></div>
+  <div class="cgrid">
+    <form class="form card" id="form" autocomplete="off">
+      <div class="f"><label for="apt">Flying from</label><select id="apt"></select></div>
+      <div class="f"><label for="air">Airline</label><select id="air"></select></div>
+      <div class="f"><label for="date">Flight date <output id="dOut" for="date"></output></label><input type="date" id="date" min="2026-01-01" max="2030-12-31"></div>
+      <div class="f"><label for="hr">Scheduled departure <output id="hrOut" for="hr"></output></label><input type="range" id="hr" min="0" max="23" step="1"></div>
+      <div class="f"><label for="wx">Weather forecast at departure</label><select id="wx"></select></div>
+      <div class="f"><label for="wnd">Strongest wind in the forecast</label><select id="wnd"></select></div>
+      <div class="f" style="margin:0"><label>Try a trip</label>
+        <div class="pre" id="pre">
+          <button type="button" data-p="0">Sunday after Thanksgiving</button>
+          <button type="button" data-p="1">Tuesday 6 AM in September</button>
+          <button type="button" data-p="2">Snowy January morning</button>
+        </div>
+      </div>
+    </form>
+    <div class="res card" aria-live="polite">
+      <div class="pass">
+        <div><div class="k">Estimated chance of a 15+ min delay</div><div class="big" id="rbig"></div><div id="rname"></div><div id="rtop" class="k" style="margin-top:4px"></div></div>
+        <span class="stat" id="rstat"></span>
+      </div>
+      <div class="fh"><span style="text-align:left">Your choice</span><span>Delayed</span><span>Cancelled</span></div>
+      <div id="rows"></div>
+      <div class="swap"><b>Easy swaps that lower the risk</b><ul id="swaps"></ul></div>
+      <p class="note">How the estimate works: we start from the 21.92% average and add how much each of your choices raised or lowered delays in 2025. It assumes each factor adds its own effect, so when factors overlap (snow is more common in January) it can run too high or too low at the extremes. It is a guide built on 2025 data, not a forecast for your flight.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,3vw,36px)}
+.story{overflow:hidden}
+.shead{padding:16px 22px;color:#fff;display:flex;justify-content:space-between;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.shead span{display:block;font-size:14px;color:var(--b2);margin-top:2px}
+.s1 .shead{background:linear-gradient(135deg,var(--b5),var(--b6))}
+.s2 .shead{background:linear-gradient(135deg,var(--b8),var(--b9))}
+.slink{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.slink:hover{background:rgba(255,255,255,.24)}
+.wbk{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:8px 18px;border-radius:10px;background:var(--b6);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.wbk:hover{background:var(--b7)}
+.vbox{position:relative;overflow:hidden;background:#fff;min-height:200px}
+.vs{position:absolute;top:0;left:0;transform-origin:0 0}
+.vs tableau-viz,.vs iframe{display:block;width:100%;height:100%;border:0}
+.vload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:var(--mut);font-size:15px;pointer-events:none}
+.cover{display:grid;place-content:center;text-align:center;padding:40px 20px;gap:8px;color:var(--mut);text-decoration:none;min-height:340px;background:linear-gradient(160deg,light-dark(#eef4ff,#0a1d44),light-dark(#d6e6ff,#0f2a5c))}
+.cover svg{width:140px;height:76px;margin:0 auto 6px}
+.cover b{color:var(--ink);font:700 24px "Inter Tight",sans-serif}
+.cover em{font-style:normal;justify-self:center;margin-top:8px;padding:10px 18px;border-radius:999px;background:var(--b6);color:#fff;font-weight:600;font-size:15px}
+</style>
+<section class="band" id="stories"><div class="wrap">
+  <div class="sh"><h2>Two dashboards, two audiences</h2><div><p>Our Tableau dashboards look at the same data from both sides of the gate: one page for travelers, one for airlines.</p><a class="wbk" href="https://public.tableau.com/app/profile/danyang.qin/viz/2025USFlightDisruptions-TravelersandAirlines-TeamB05/OverviewDashboard" target="_blank" rel="noopener">Open the full Tableau workbook</a></div></div>
+  <div class="sgrid">
+    <article class="story card s1">
+      <div class="shead"><div><h3>For travelers</h3><span>Choosing when and how to fly</span></div><a class="slink" id="o-travelers" target="_blank" rel="noopener">Open in Tableau Public</a></div>
+      <div class="vbox" id="f-travelers"></div>
+    </article>
+    <article class="story card s2">
+      <div class="shead"><div><h3>For airlines</h3><span>Planning crews, aircraft and schedules</span></div><a class="slink" id="o-airlines" target="_blank" rel="noopener">Open in Tableau Public</a></div>
+      <div class="vbox" id="f-airlines"></div>
+    </article>
+  </div>
+</div></section>
+
+<style>
+.act{background:var(--mist)}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}
+.ac{border-radius:18px;padding:clamp(22px,3vw,32px);color:#fff}
+.ac.tr{background:linear-gradient(150deg,var(--b5),var(--b6) 60%,var(--b7))}
+.ac.al{background:linear-gradient(150deg,var(--b7),var(--b8) 60%,var(--b9))}
+.ac ul{margin:14px 0 0;padding:0;list-style:none}
+.ac li{padding:12px 0;border-top:1px solid rgba(255,255,255,.2);font-size:16px;color:var(--b1)}
+.ac li b{display:block;font-family:"Inter Tight",sans-serif;color:#fff;font-size:17px}
+@media(max-width:760px){.agrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band act" id="act"><div class="wrap">
+  <div class="sh"><h2>Takeaways</h2><p>Each move comes straight from one number in our analysis.</p></div>
+  <div class="agrid">
+    <div class="ac tr"><h3>Travelers</h3><ul>
+      <li><b>Take the first flight out</b>8.85% delayed at 5 AM vs 32.58% at 7 PM</li>
+      <li><b>Fly Tuesday or Wednesday</b>Sunday is the worst day at 26.36%</li>
+      <li><b>Leave before the holiday</b>The Sunday after Thanksgiving hit 46.89%</li>
+      <li><b>Buy flexible tickets for snowy trips</b>6+ inches of snow cancels 48.32% of flights</li>
+      <li><b>Leave extra time at the riskiest hubs</b>DCA, LGA, DFW and EWR rank high for both delays and cancellations</li>
+    </ul></div>
+    <div class="ac al"><h3>Airlines</h3><ul>
+      <li><b>Pad the afternoon schedule</b>Late aircraft cause 39.2% of delay minutes</li>
+      <li><b>Treat 1 inch of snow as the signal</b>Cancellations jump from 1.36% to 11.34%</li>
+      <li><b>Staff up after holidays</b>Dec 26 to 28 ran 31.55% to 40.32% delayed</li>
+      <li><b>Prepare for 45 mph wind, even without rain</b>Dry day cancellations jump from 1.69% to 5.98%</li>
+      <li><b>Watch small airports</b>They cancel 2.04% of flights vs 1.42% at large ones</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<style>
+.data{background:var(--b8);color:var(--b2);font-size:15px;padding:16px max(5vw,16px)}
+.data .wrap{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.data b{color:#fff}.data a{color:#fff}
+.foot{background:var(--b9);color:var(--b3);font-size:15px;padding:28px max(5vw,16px)}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot b{color:#fff;font-family:"Inter Tight",sans-serif;font-size:18px}
+</style>
+<div class="data" id="data"><div class="wrap"><b>Data:</b><span>7,001,547 <a href="https://transtats.bts.gov/PREZIP/">BTS</a> flights matched to <a href="https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/2025.csv.gz">NOAA</a> daily weather at the departure airport (96.56% matched), cleaned and joined in BigQuery.</span></div></div>
+<footer class="foot"><div class="wrap">
+  <div><b>Team B05</b><br>Ilya, Juan, Lucy, Rafi, Steven</div>
+  <div>BA777 Business Analytics Toolbox<br>Boston University Questrom School of Business</div>
+  <div><a href="https://public.tableau.com/app/profile/danyang.qin/viz/2025USFlightDisruptions-TravelersandAirlines-TeamB05/OverviewDashboard" target="_blank" rel="noopener" style="color:#fff">Tableau workbook</a></div>
+</div></footer>
+
+<script>
+{
+/* Paste each Tableau Public share link here. The story embeds where iframes are allowed and always gets an open button. */
+const WB='https://public.tableau.com/app/profile/danyang.qin/viz/2025USFlightDisruptions-TravelersandAirlines-TeamB05/';
+const STORIES={travelers:{url:WB+'OverviewDashboard',view:'OverviewDashboard',name:'Travelers dashboard'},airlines:{url:WB+'WeatherDashboard',view:'WeatherDashboard',name:'Airlines dashboard'}};
+/* Set EMBED to true only if this page is hosted outside Claude (for example GitHub Pages); Claude's viewer blocks embedded Tableau. */
+const EMBED=true;
+
+const HD=[16.55,17.15,20.86,17.90,13.42,8.85,10.05,12.73,14.47,15.83,17.26,19.39,21.10,22.70,25.77,27.92,29.66,31.25,31.76,32.58,31.78,29.07,28.84,19.97];
+const HC=[1.41,1.25,1.22,1.08,1.65,1.50,1.38,1.14,1.09,1.00,1.10,1.02,1.15,1.08,1.39,1.44,1.68,1.87,2.05,2.13,2.14,2.09,2.54,1.36];
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MD=[18.79,20.77,19.59,19.66,23.60,28.26,28.88,22.55,16.63,20.32,20.56,26.77];
+const MC=[3.02,1.47,1.15,0.84,1.05,1.59,2.45,1.08,0.51,0.53,2.49,1.55];
+const DW=[['Sunday',26.36,1.73],['Monday',23.78,1.48],['Tuesday',18.39,1.18],['Wednesday',19.29,1.24],['Thursday',23.32,1.53],['Friday',23.25,1.60],['Saturday',21.00,1.46]];
+const AIR=[['WN','Southwest',21.40,0.85],['DL','Delta',19.79,1.08],['AA','American',25.71,1.82],['UA','United',21.47,0.82],['OO','SkyWest',20.72,1.41],['YX','Republic',21.51,3.26],['MQ','Envoy',21.04,2.24],['OH','PSA',27.53,4.58],['AS','Alaska',23.10,1.21],['B6','JetBlue',26.15,1.65],['F9','Frontier',27.91,1.77],['NK','Spirit',21.41,1.50],['G4','Allegiant',24.97,0.47],['HA','Hawaiian',17.28,0.82]];
+const WX=[['Dry, no rain or snow',19.57,0.95],['Rain under 0.1 in',26.51,1.69],['Rain 0.1 to 0.5 in',29.26,2.31],['Rain 0.5 to 1 in',33.96,3.48],['Rain 1 to 2 in',39.12,4.84],['Rain 2 in or more',41.64,7.83],['Snow under 1 in',39.68,4.24],['Snow 1 to 3 in',52.13,11.34],['Snow 3 to 6 in',62.82,12.61],['Snow 6 in or more',77.75,48.32]];
+/* All 352 departure airports: [code, city, flights, delay %, cancellation %] from the airport query in our notebook */
+const AIRPORTS=[["ABE","Allentown/Bethlehem/Easton, PA",3037,17.38,1.28],["ABI","Abilene, TX",1761,18.16,2.33],["ABQ","Albuquerque, NM",25207,16.67,0.93],["ABR","Aberdeen, SD",754,10.43,0.8],["ABY","Albany, GA",890,16.19,2.02],["ACK","Nantucket, MA",1582,28.22,4.61],["ACT","Waco, TX",1090,22.14,4.59],["ACV","Arcata/Eureka, CA",1985,22.43,0.96],["ACY","Atlantic City, NJ",2671,14.64,0.86],["ADK","Adak Island, AK",105,16.49,7.62],["ADQ","Kodiak, AK",864,16.11,3.7],["AEX","Alexandria, LA",1106,24.0,4.7],["AGS","Augusta, GA",2298,22.87,2.79],["AKN","King Salmon, AK",166,7.88,0.6],["ALB","Albany, NY",12594,22.21,1.84],["ALO","Waterloo, IA",390,29.74,2.31],["AMA","Amarillo, TX",5227,19.58,1.91],["ANC","Anchorage, AK",18860,16.27,1.11],["APN","Alpena, MI",628,14.12,4.14],["ASE","Aspen, CO",7685,34.36,5.76],["ATL","Atlanta, GA",314433,23.96,1.44],["ATW","Appleton, WI",7399,22.74,1.22],["ATY","Watertown, SD",304,17.82,0.33],["AUS","Austin, TX",86730,22.34,0.96],["AVL","Asheville, NC",10243,24.39,1.68],["AVP","Scranton/Wilkes-Barre, PA",1534,19.5,2.48],["AZA","Phoenix, AZ",6521,15.78,0.21],["AZO","Kalamazoo, MI",1602,19.47,2.56],["BDL","Hartford, CT",23107,21.37,1.48],["BET","Bethel, AK",723,30.76,3.32],["BFF","Scottsbluff, NE",626,26.72,2.4],["BFL","Bakersfield, CA",3054,15.34,0.62],["BGM","Binghamton, NY",226,16.59,0.88],["BGR","Bangor, ME",3656,26.71,3.58],["BHM","Birmingham, AL",16858,18.97,1.93],["BIH","Bishop, CA",299,18.86,0.33],["BIL","Billings, MT",4840,18.79,0.87],["BIS","Bismarck/Mandan, ND",4270,22.23,0.75],["BJI","Bemidji, MN",728,13.14,0.69],["BLI","Bellingham, WA",2409,14.44,1.25],["BLV","Belleville, IL",1360,29.97,0.59],["BMI","Bloomington/Normal, IL",1722,18.03,1.74],["BNA","Nashville, TN",105238,22.47,1.28],["BOI","Boise, ID",23524,16.06,0.45],["BOS","Boston, MA",142858,24.15,1.68],["BPT","Beaumont/Port Arthur, TX",727,19.86,4.13],["BQN","Aguadilla, PR",2297,18.18,1.31],["BRD","Brainerd, MN",629,16.37,0.95],["BRO","Brownsville, TX",1567,20.28,3.64],["BRW","Barrow, AK",360,31.59,4.17],["BTM","Butte, MT",708,13.12,0.71],["BTR","Baton Rouge, LA",4535,21.36,3.11],["BTV","Burlington, VT",6551,26.33,3.13],["BUF","Buffalo, NY",20657,21.53,2.1],["BUR","Burbank, CA",30684,16.84,1.38],["BWI","Baltimore, MD",96100,22.69,1.34],["BZN","Bozeman, MT",11051,22.03,0.74],["CAE","Columbia, SC",5520,20.82,3.26],["CAK","Akron, OH",4229,24.86,1.61],["CDC","Cedar City, UT",628,7.36,0.48],["CDV","Cordova, AK",724,13.17,1.8],["CHA","Chattanooga, TN",5140,25.13,2.53],["CHO","Charlottesville, VA",1502,27.53,3.4],["CHS","Charleston, SC",24633,20.97,2.2],["CID","Cedar Rapids/Iowa City, IA",8066,22.73,2.05],["CIU","Sault Ste. Marie, MI",864,22.5,1.27],["CKB","Clarksburg/Fairmont, WV",205,51.76,2.44],["CLD","Carlsbad, CA",640,8.95,0.31],["CLE","Cleveland, OH",39967,20.44,1.87],["CLL","College Station/Bryan, TX",1221,20.22,3.6],["CLT","Charlotte, NC",195425,24.71,1.71],["CMH","Columbus, OH",44402,20.57,1.52],["CMI","Champaign/Urbana, IL",1654,21.21,2.54],["CMX","Hancock/Houghton, MI",795,28.27,4.4],["COD","Cody, WY",930,31.22,2.26],["COS","Colorado Springs, CO",13360,22.36,1.39],["COU","Columbia, MO",2489,26.11,3.66],["CPR","Casper, WY",2398,25.66,0.88],["CRP","Corpus Christi, TX",3945,18.0,2.1],["CRW","Charleston/Dunbar, WV",2901,25.92,3.07],["CVG","Cincinnati, OH",33489,21.9,1.63],["CWA","Mosinee, WI",749,24.62,2.4],["CYS","Cheyenne, WY",736,22.15,1.09],["DAB","Daytona Beach, FL",3054,15.48,1.74],["DAL","Dallas, TX",71366,23.89,1.47],["DAY","Dayton, OH",7928,21.76,2.26],["DCA","Washington, DC",142505,27.13,3.86],["DDC","Dodge City, KS",627,24.1,2.55],["DEC","Decatur, IL",627,27.91,2.71],["DEN","Denver, CO",317685,25.7,0.77],["DFW","Dallas/Fort Worth, TX",315854,28.67,2.76],["DHN","Dothan, AL",52,44.23,0.0],["DIK","Dickinson, ND",689,29.27,1.74],["DLG","Dillingham, AK",114,21.24,0.88],["DLH","Duluth, MN",2212,20.72,1.72],["DRO","Durango, CO",4220,22.51,1.59],["DSM","Des Moines, IA",14773,20.13,2.2],["DTW","Detroit, MI",122530,21.79,1.11],["DVL","Devils Lake, ND",652,27.83,1.69],["EAR","Kearney, NE",626,17.21,0.8],["EAU","Eau Claire, WI",627,20.89,2.71],["ECP","Panama City, FL",9043,19.72,1.73],["EGE","Eagle, CO",3868,31.27,1.09],["EKO","Elko, NV",504,3.58,0.2],["ELM","Elmira/Corning, NY",1250,19.84,0.64],["ELP","El Paso, TX",17011,17.25,1.11],["ERI","Erie, PA",39,21.05,0.0],["ESC","Escanaba, MI",628,13.84,3.34],["EUG","Eugene, OR",8279,17.29,0.69],["EVV","Evansville, IN",1934,23.64,2.64],["EWN","New Bern/Morehead/Beaufort, NC",294,20.96,0.68],["EWR","Newark, NJ",120286,25.26,2.52],["EYW","Key West, FL",7760,23.98,1.25],["FAI","Fairbanks, AK",3759,16.0,0.88],["FAR","Fargo, ND",6995,22.73,0.9],["FAT","Fresno, CA",13340,18.04,0.74],["FAY","Fayetteville, NC",354,16.09,1.41],["FCA","Kalispell, MT",4340,18.79,0.58],["FLG","Flagstaff, AZ",1729,20.17,1.74],["FLL","Fort Lauderdale, FL",87584,23.98,1.25],["FMN","Farmington, NM",237,16.95,0.42],["FNT","Flint, MI",3315,26.19,1.27],["FOD","Fort Dodge, IA",627,20.6,3.83],["FSD","Sioux Falls, SD",7397,25.82,1.47],["FSM","Fort Smith, AR",1169,17.78,4.02],["FWA","Fort Wayne, IN",6614,26.86,1.87],["GCC","Gillette, WY",730,21.85,1.92],["GCK","Garden City, KS",729,21.84,3.02],["GEG","Spokane, WA",18202,15.93,0.48],["GFK","Grand Forks, ND",816,15.47,0.98],["GGG","Longview, TX",727,20.09,3.3],["GJT","Grand Junction, CO",4698,20.19,1.19],["GNV","Gainesville, FL",2714,14.21,1.77],["GPT","Gulfport/Biloxi, MS",3361,16.25,3.3],["GRB","Green Bay, WI",4294,21.96,1.96],["GRI","Grand Island, NE",989,21.08,2.43],["GRK","Killeen, TX",1811,20.9,3.59],["GRR","Grand Rapids, MI",18592,22.56,1.43],["GSO","Greensboro/High Point, NC",10368,18.81,2.57],["GSP","Greer, SC",14179,19.22,2.11],["GST","Gustavus, AK",86,18.07,3.49],["GTF","Great Falls, MT",2444,13.08,0.33],["GTR","Columbus, MS",243,26.05,1.23],["GUC","Gunnison, CO",1138,25.49,0.44],["GUF","Gulf Shores, AL",327,18.58,1.22],["GUM","Guam, TT",732,6.47,0.68],["HDN","Hayden, CO",2313,26.84,1.51],["HGR","Hagerstown, MD",316,49.68,1.9],["HHH","Hilton Head, SC",2185,18.62,2.15],["HIB","Hibbing, MN",627,16.45,1.12],["HLN","Helena, MT",1680,18.84,0.95],["HNL","Honolulu, HI",58873,14.09,0.78],["HOB","Hobbs, NM",730,21.71,1.64],["HOU","Houston, TX",55255,20.93,1.17],["HPN","White Plains, NY",10794,23.03,2.6],["HRL","Harlingen/San Benito, TX",4307,16.97,2.83],["HSV","Huntsville, AL",8550,24.11,2.85],["HTS","Ashland, WV",540,44.07,1.11],["HYA","Hyannis, MA",380,28.3,3.42],["HYS","Hays, KS",627,20.07,2.87],["IAD","Washington, DC",57546,21.2,1.06],["IAG","Niagara Falls, NY",474,30.47,1.27],["IAH","Houston, TX",117252,22.84,1.29],["ICT","Wichita, KS",11164,22.3,2.48],["IDA","Idaho Falls, ID",4419,20.23,0.86],["ILM","Wilmington, NC",7414,20.0,3.02],["IMT","Iron Mountain/Kingsfd, MI",727,21.35,2.06],["IND","Indianapolis, IN",47345,19.68,1.63],["INL","International Falls, MN",658,11.38,1.22],["ISP","Islip, NY",5283,23.93,1.02],["ITH","Ithaca/Cortland, NY",4,0.0,0.0],["ITO","Hilo, HI",6649,10.62,0.68],["JAC","Jackson, WY",6385,26.11,1.41],["JAN","Jackson/Vicksburg, MS",6118,18.93,2.55],["JAX","Jacksonville, FL",28322,20.35,1.71],["JFK","New York, NY",104760,24.86,2.02],["JLN","Joplin, MO",726,27.61,3.17],["JMS","Jamestown, ND",652,20.06,1.69],["JNU","Juneau, AK",4703,15.83,1.89],["JST","Johnstown, PA",727,24.75,3.16],["KOA","Kona, HI",15795,12.37,0.97],["KTN","Ketchikan, AK",2388,18.97,2.47],["LAF","Lafayette, IN",236,20.78,2.12],["LAN","Lansing, MI",1965,23.27,2.54],["LAR","Laramie, WY",627,28.19,3.83],["LAS","Las Vegas, NV",183802,20.78,0.75],["LAW","Lawton/Fort Sill, OK",1088,26.02,5.24],["LAX","Los Angeles, CA",190471,17.56,0.69],["LBB","Lubbock, TX",6575,19.48,1.72],["LBE","Latrobe, PA",492,20.08,1.42],["LBF","North Platte, NE",626,24.63,2.4],["LBL","Liberal, KS",627,25.37,2.55],["LCH","Lake Charles, LA",1186,24.89,4.72],["LCK","Columbus, OH",1170,31.06,0.51],["LEX","Lexington, KY",9373,22.46,2.06],["LFT","Lafayette, LA",2674,24.31,3.4],["LGA","New York, NY",135724,26.44,3.04],["LGB","Long Beach, CA",16724,13.7,0.47],["LIH","Lihue, HI",15664,13.55,0.97],["LIT","Little Rock, AR",12782,22.82,2.03],["LNK","Lincoln, NE",2865,25.0,1.61],["LRD","Laredo, TX",1776,19.79,3.89],["LSE","La Crosse, WI",891,19.26,2.69],["LWS","Lewiston, ID",761,8.45,0.26],["MAF","Midland/Odessa, TX",9881,17.85,1.46],["MBS","Saginaw/Bay City/Midland, MI",2305,23.54,1.69],["MCI","Kansas City, MO",48225,20.87,1.62],["MCO","Orlando, FL",160048,24.52,1.04],["MCW","Mason City, IA",627,27.56,4.94],["MDT","Harrisburg, PA",5069,21.43,1.3],["MDW","Chicago, IL",74017,22.31,1.08],["MEI","Meridian, MS",627,20.58,1.44],["MEM","Memphis, TN",24002,20.2,1.66],["MFE","Mission/McAllen/Edinburg, TX",4862,20.18,1.91],["MFR","Medford, OR",4613,14.21,1.08],["MGM","Montgomery, AL",2113,30.18,3.98],["MGW","Morgantown, WV",727,22.3,4.26],["MHK","Manhattan/Ft. Riley, KS",1563,19.96,3.65],["MHT","Manchester, NH",5979,21.27,2.53],["MIA","Miami, FL",111907,26.04,1.27],["MKE","Milwaukee, WI",27669,20.8,1.62],["MLB","Melbourne, FL",2942,18.13,1.77],["MLI","Moline, IL",4204,23.43,2.31],["MLU","Monroe, LA",1085,21.37,3.41],["MOB","Mobile, AL",1711,21.85,4.09],["MOT","Minot, ND",2841,20.85,1.44],["MQT","Marquette, MI",1353,21.8,3.03],["MRY","Monterey, CA",4865,16.35,1.05],["MSN","Madison, WI",12770,20.59,1.71],["MSO","Missoula, MT",4490,20.67,0.71],["MSP","Minneapolis, MN",112931,20.34,0.82],["MSY","New Orleans, LA",51119,21.41,1.78],["MTJ","Montrose/Delta, CO",2419,23.96,0.79],["MVY","Martha's Vineyard, MA",1070,27.86,4.02],["MYR","Myrtle Beach, SC",14531,21.52,2.24],["OAJ","Jacksonville/Camp Lejeune, NC",351,15.71,5.41],["OAK","Oakland, CA",34591,16.96,0.64],["OGG","Kahului, HI",25505,13.92,0.87],["OKC","Oklahoma City, OK",24190,20.56,1.42],["OMA","Omaha, NE",24647,18.88,1.3],["OME","Nome, AK",358,19.83,2.79],["ONT","Ontario, CA",26162,16.85,0.91],["ORD","Chicago, IL",327026,26.5,1.73],["ORF","Norfolk, VA",19872,21.56,2.29],["ORH","Worcester, MA",962,25.91,2.29],["OTH","North Bend/Coos Bay, OR",473,22.32,0.42],["OTZ","Kotzebue, AK",363,10.32,3.86],["PAE","Everett, WA",1121,16.95,0.98],["PBG","Plattsburgh, NY",537,28.14,2.05],["PBI","West Palm Beach/Palm Beach, FL",30785,25.1,1.55],["PDX","Portland, OR",61159,17.67,0.72],["PGD","Punta Gorda, FL",7712,20.04,0.39],["PHF","Newport News/Williamsburg, VA",3,0.0,0.0],["PHL","Philadelphia, PA",97519,26.36,2.09],["PHX","Phoenix, AZ",196756,19.62,0.71],["PIA","Peoria, IL",5434,26.34,2.3],["PIB","Hattiesburg/Laurel, MS",627,17.56,1.91],["PIE","St. Petersburg, FL",9415,24.82,0.48],["PIH","Pocatello, ID",551,5.65,0.36],["PIR","Pierre, SD",297,18.9,2.02],["PIT","Pittsburgh, PA",43175,19.42,1.46],["PLN","Pellston, MI",925,21.81,3.89],["PNS","Pensacola, FL",13884,19.45,2.38],["PPG","Pago Pago, TT",150,14.19,1.33],["PQI","Presque Isle/Houlton, ME",365,4.96,0.55],["PRC","Prescott, AZ",794,23.06,0.88],["PSC","Pasco/Kennewick/Richland, WA",6445,11.44,0.34],["PSE","Ponce, PR",688,9.85,1.02],["PSG","Petersburg, AK",724,11.86,3.04],["PSM","Portsmouth, NH",506,22.53,0.0],["PSP","Palm Springs, CA",14930,18.6,0.64],["PVD","Providence, RI",15527,21.6,1.96],["PVU","Provo, UT",2978,18.28,0.77],["PWM","Portland, ME",10750,21.46,2.25],["RAP","Rapid City, SD",5250,24.09,1.58],["RDD","Redding, CA",1698,20.01,1.24],["RDM","Bend/Redmond, OR",6165,16.81,0.7],["RDU","Raleigh/Durham, NC",55382,20.94,1.7],["RFD","Rockford, IL",935,27.68,0.32],["RHI","Rhinelander, WI",925,16.19,2.38],["RIC","Richmond, VA",17876,22.39,2.09],["RIW","Riverton/Lander, WY",729,16.85,0.69],["RKS","Rock Springs, WY",729,19.0,0.55],["RNO","Reno, NV",20926,18.09,1.18],["ROA","Roanoke, VA",1772,30.54,2.88],["ROC","Rochester, NY",10084,23.1,1.99],["ROW","Roswell, NM",948,21.38,3.59],["RST","Rochester, MN",1053,31.29,2.56],["RSW","Fort Myers, FL",35220,20.88,1.3],["SAF","Santa Fe, NM",3681,23.72,1.6],["SAN","San Diego, CA",96925,21.89,1.14],["SAT","San Antonio, TX",41809,17.65,1.18],["SAV","Savannah, GA",19299,20.89,2.21],["SBA","Santa Barbara, CA",8236,19.27,1.17],["SBN","South Bend, IN",7848,25.78,1.86],["SBP","San Luis Obispo, CA",5397,21.57,1.33],["SCC","Deadhorse, AK",537,11.47,0.93],["SCE","State College, PA",471,25.33,1.91],["SCK","Stockton, CA",564,32.43,1.24],["SDF","Louisville, KY",23036,19.33,2.02],["SEA","Seattle, WA",164835,22.2,0.82],["SFB","Sanford, FL",10495,30.9,0.44],["SFO","San Francisco, CA",144494,19.78,0.75],["SGF","Springfield, MO",9247,25.98,1.68],["SGU","St. George, UT",4539,14.11,0.11],["SHR","Sheridan, WY",735,23.04,1.5],["SHV","Shreveport, LA",5952,23.2,2.39],["SIT","Sitka, AK",1329,18.15,1.5],["SJC","San Jose, CA",45902,15.92,0.62],["SJT","San Angelo, TX",1089,21.41,4.5],["SJU","San Juan, PR",35704,20.98,0.9],["SLC","Salt Lake City, UT",116295,15.84,0.51],["SLN","Salina, KS",969,23.89,1.65],["SMF","Sacramento, CA",57928,17.17,0.63],["SMX","Santa Maria, CA",258,23.23,1.55],["SNA","Santa Ana, CA",44997,18.49,1.05],["SPI","Springfield, IL",626,22.82,2.72],["SPN","Saipan, TT",367,5.46,0.27],["SPS","Wichita Falls, TX",729,21.14,3.98],["SRQ","Sarasota/Bradenton, FL",17228,19.68,1.13],["STC","St. Cloud, MN",176,30.11,0.0],["STL","St. Louis, MO",64201,21.2,1.38],["STS","Santa Rosa, CA",4668,24.49,1.8],["STT","Charlotte Amalie, VI",5044,17.12,0.93],["STX","Christiansted, VI",1374,22.65,0.58],["SUN","Sun Valley/Hailey/Ketchum, ID",2504,14.2,0.96],["SUX","Sioux City, IA",729,33.33,1.78],["SWF","Newburgh/Poughkeepsie, NY",611,30.33,1.31],["SWO","Stillwater, OK",729,19.71,3.7],["SYR","Syracuse, NY",10393,24.23,2.29],["TLH","Tallahassee, FL",4516,18.34,2.33],["TOL","Toledo, OH",396,40.71,0.51],["TPA","Tampa, FL",79433,22.35,1.21],["TRI","Bristol/Johnson City/Kingsport, TN",1318,24.71,1.21],["TTN","Trenton, NJ",1091,21.51,2.38],["TUL","Tulsa, OK",18410,19.46,1.78],["TUS","Tucson, AZ",20152,15.39,0.95],["TVC","Traverse City, MI",5196,30.01,2.16],["TWF","Twin Falls, ID",716,4.9,0.0],["TXK","Texarkana, AR",727,18.86,3.58],["TYR","Tyler, TX",1089,24.33,4.04],["TYS","Knoxville, TN",13266,24.07,1.97],["USA","Concord, NC",710,45.23,0.85],["VCT","Victoria, TX",596,21.12,3.69],["VPS","Valparaiso, FL",10696,19.42,1.58],["VRB","Vero Beach, FL",42,51.22,2.38],["WRG","Wrangell, AK",724,14.0,2.07],["WYS","West Yellowstone, MT",336,18.58,0.6],["XNA","Fayetteville, AR",12780,21.95,1.93],["XWA","Williston, ND",2376,24.29,1.01],["YAK","Yakutat, AK",724,10.47,2.9],["YUM","Yuma, AZ",1683,14.81,1.25]];
+/* Wind on dry days (6.8): [label, delay %, cancellation %]; compared with the calm row so it adds only what wind added without rain */
+const WIND=[['Under 15 mph',18.44,0.87],['15 to 25 mph',19.72,0.93],['25 to 35 mph',21.66,1.11],['35 to 45 mph',27.37,1.69],['45 mph or more',32.99,5.98]];
+const BASE=21.92;
+const f2=v=>v.toFixed(2);
+const hl=h=>h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM';
+const hs=h=>h===0?'12a':h<12?h+'a':h===12?'12p':(h-12)+'p';
+/* blue ramp: light sky for low values, deep navy for high */
+const RAMP=['#9cc4ff','#5d9cff','#2f7bf0','#0b57d0','#0a3f9e','#062b73'];
+const shade=(v,mx)=>RAMP[Math.min(RAMP.length-1,Math.floor(v/mx*RAMP.length))];
+
+/* hero hour chart */
+const s=document.getElementById('hourSvg');
+const drawHour=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={t:30,b:28,l:2,r:40},cw=(W-m.l-m.r)/24,ih=H-m.t-m.b,mx=36;
+  const y=v=>m.t+ih-(v/mx)*ih;
+  let o='<defs><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9cc4ff"/></linearGradient><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb4a9"/><stop offset="1" stop-color="#ff6b57"/></linearGradient></defs>';
+  [10,20,30].forEach(g=>{o+=`<line x1="${m.l}" x2="${W-m.r+6}" y1="${y(g)}" y2="${y(g)}" stroke="#fff" stroke-opacity=".16" stroke-dasharray="3 5"/><text x="${W-2}" y="${y(g)+4}" text-anchor="end">${g}%</text>`});
+  HD.forEach((v,h)=>{
+    const x=m.l+h*cw+cw*.15,w=cw*.7,low=h<5,hot=v>=30;
+    o+=`<rect x="${x}" y="${y(v)}" width="${w}" height="${m.t+ih-y(v)}" rx="${Math.min(5,w/3)}" fill="url(#${hot?'hw':'hb'})" fill-opacity="${low?.3:.4+.6*(v/33)}"><title>${hl(h)}: ${f2(v)}% delayed</title></rect>`;
+    const step=W<520?6:3;
+    if(h%step===0)o+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${W<520?hs(h):hl(h)}</text>`;
+    if(h===5||h===19)o+=`<text class="v" x="${x+w/2}" y="${y(v)-8}" text-anchor="middle">${v.toFixed(1)}%</text>`;
+  });
+  if(W>=520)o+=`<text x="${m.l+cw*.2}" y="${m.t-12}" fill-opacity=".8">Before 5 AM: very few flights</text>`;
+  s.innerHTML=o;
+};
+const roH=new ResizeObserver(drawHour);roH.observe(s);
+
+/* finding tabs */
+const bar=(l,v,mx)=>`<div class="br"><span class="bl" title="${l}">${l}</span><span class="bt"><i style="width:${Math.max(1,v/mx*100)}%;background:${shade(v,mx)}"></i></span><span class="bv">${f2(v)}%</span></div>`;
+const cols=(arr,mx,hi)=>`<div class="cols">${arr.map((a,i)=>`<div class="col${hi.includes(i)?' hi':''}"><em>${a[1].toFixed(1)}</em><i style="height:${a[1]/mx*100}%;background:${hi.includes(i)?'#062b73':shade(a[1]*.8,mx)}" title="${a[0]}: ${f2(a[1])}%"></i></div>`).join('')}</div><div class="cl">${arr.map(a=>`<span>${a[2]}</span>`).join('')}</div>`;
+const doRow=(t,a)=>`<div class="do"><p class="t"><b>Travelers</b>${t}</p><p class="a"><b>Airlines</b>${a}</p></div>`;
+const head=(t,n)=>`<div class="ph3"><h3>${t}</h3><span class="note2" style="margin:0">${n}</span></div>`;
+const P={
+ weather:()=>`${head('Snow cancels flights; rain and wind mostly delay them','Weather at the departure airport, 2025')}
+  <div class="pgrid">
+   <div><div class="ct">Cancellation rate by snowfall<small>Days when snowfall was measured</small></div>
+    ${[['No snow',1.36],['Under 1 in',4.24],['1 to 3 in',11.34],['3 to 6 in',12.61],['6 in or more',48.32]].map(a=>bar(a[0],a[1],50)).join('')}</div>
+   <div><div class="ct">Delay rate by rainfall<small>Days with recorded snow left out</small></div>
+    ${[['No rain',19.57],['Under 0.1 in',26.51],['0.1 to 0.5 in',29.26],['0.5 to 1 in',33.96],['1 to 2 in',39.12],['2 in or more',41.64]].map(a=>bar(a[0],a[1],50)).join('')}</div>
+  </div>
+  <div class="pgrid">
+   <div><div class="ct">Delay rate by strongest wind<small>Days without measured snow</small></div>
+    ${[['Under 15 mph',19.37],['15 to 25 mph',21.96],['25 to 35 mph',26.54],['35 to 45 mph',31.85],['45 mph or more',40.67]].map(a=>bar(a[0],a[1],50)).join('')}</div>
+   <div><div class="ct">Cancellation rate by wind, dry days only<small>No rain or snow: flat until 45 mph, then a jump</small></div>
+    ${WIND.map(a=>bar(a[0],a[2],8)).join('')}</div>
+  </div>
+  <p class="note2">Extreme weather caused only 6.4% of delay minutes but 61.6% of cancellations. The 45+ mph group is small (12,105 flights).</p>
+  ${doRow('Book flexible fares for winter trips to snowy cities, and expect delays on very windy days.','Use a forecast of 1 inch of snow or 45 mph wind as the trigger to add crews and contact passengers early.')}`,
+ timing:()=>`${head('Summer and December are worst; Sunday is the worst day','Share of flights arriving 15+ min late')}
+  <div class="pgrid">
+   <div><div class="ct">By month<small>January has few delays but the most cancellations (3.02%)</small></div>
+    ${cols(MN.map((m,i)=>[m,MD[i],m[0]]),32,[5,6,11])}</div>
+   <div><div class="ct">By day of the week<small>Tuesday is the calmest day</small></div>
+    ${DW.map(d=>bar(d[0],d[1],30)).join('')}</div>
+  </div>
+  ${doRow('Fly midweek and early. September and Tuesdays had the fewest delays.','Plan extra buffer for June, July and December weekends.')}`,
+ holiday:()=>{const th=[['Mon',21.82],['Tue',17.92],['Wed',22.07],['Thu 27',7.45],['Fri',15.55],['Sat',33.06],['Sun',46.89]],cx=[['Mon',18.63],['Tue',23.07],['Wed',16.09],['Thu 25',12.33],['Fri',31.55],['Sat',38.35],['Sun',40.32]];
+  return `${head('The holiday is calm; the days after it are not','Non holiday average: 22.18% delayed')}
+  <div class="pgrid">
+   <div><div class="ct">Thanksgiving week, delay rate<small>Nov 29 also had 8.37% of flights cancelled</small></div>
+    ${cols(th.map(a=>[a[0],a[1],a[0]]),50,[5,6])}</div>
+   <div><div class="ct">Christmas week, delay rate<small>Dec 26 had 6.00% of flights cancelled</small></div>
+    ${cols(cx.map(a=>[a[0],a[1],a[0]]),50,[4,5,6])}</div>
+  </div>
+  ${doRow('Fly on or before the holiday. Only 7.45% of flights were delayed on Thanksgiving Day.','Staff up for the weekend after Thanksgiving and Christmas.')}`},
+ airline:()=>{const a=[...AIR].sort((x,y)=>y[2]-x[2]);
+  return `${head('Airline and airport choice move delay risk by 10+ points','14 airlines, 103 busy airports')}
+  <div class="pgrid">
+   <div><div class="ct">Delay rate by airline<small>Frontier highest, Hawaiian lowest</small></div>
+    ${a.map(r=>bar(r[1],r[2],30)).join('')}</div>
+   <div><div class="ct">Cancellation rate by airline<small>PSA highest, Allegiant lowest despite many delays</small></div>
+    ${[...AIR].sort((x,y)=>y[3]-x[3]).map(r=>bar(r[1],r[3],5)).join('')}
+    <div class="ct" style="margin-top:22px">Cancellation rate by airport size<small>88 airports per group, sized by 2025 departures</small></div>
+    ${[['Small',2.04],['Medium small',2.23],['Medium large',1.74],['Large',1.42]].map(r=>bar(r[0],r[1],5)).join('')}</div>
+  </div>
+  <div class="pgrid">
+   <div><div class="ct">Busy airports with the most delays<small>Of 103 airports with 10,000+ departures; average is 21.92%</small></div>
+    ${AIRPORTS.filter(r=>r[2]>=10000).sort((x,y)=>y[3]-x[3]).slice(0,10).map(r=>bar(r[0]+' '+r[1].split(',')[0],r[3],35)).join('')}</div>
+   <div><div class="ct">Busy airports with the most cancellations<small>Only Syracuse had many snow days; average is 1.47%</small></div>
+    ${AIRPORTS.filter(r=>r[2]>=10000).sort((x,y)=>y[4]-x[4]).slice(0,10).map(r=>bar(r[0]+' '+r[1].split(',')[0],r[4],5)).join('')}</div>
+  </div>
+  ${doRow('Check an airline\'s reliability, not just the fare, and leave extra connection time at DCA, LGA, DFW and EWR.','Cancellations at the riskiest hubs are not mainly a snow problem; plan beyond winter weather there.')}`}
+};
+const panel=document.getElementById('panel'),tabs=[...document.querySelectorAll('.tab')];
+const show=k=>{tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.k===k));panel.setAttribute('aria-labelledby','t-'+k);panel.innerHTML=P[k]()};
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.k)));
+document.querySelector('[role=tablist]').addEventListener('keydown',e=>{const i=tabs.findIndex(t=>t.getAttribute('aria-selected')==='true');let n=null;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;if(n!==null){tabs[n].focus();show(tabs[n].dataset.k)}});
+show('weather');
+
+/* flight checker */
+const $=id=>document.getElementById(id);
+const opt=(el,arr)=>{el.innerHTML=arr.map((a,i)=>`<option value="${i}">${a}</option>`).join('')};
+opt($('air'),AIR.map(a=>a[1]+' ('+a[0]+')'));
+{const og=(t,f)=>`<optgroup label="${t}">`+AIRPORTS.map((x,i)=>[x,i]).filter(([x])=>f(x)).sort((a,b)=>a[0][1].localeCompare(b[0][1])).map(([x,i])=>`<option value="${i}">${x[1]} (${x[0]})</option>`).join('')+'</optgroup>';
+$('apt').innerHTML='<option value="-1">Any airport (U.S. average)</option>'+og('Busy airports (10,000+ flights a year)',x=>x[2]>=10000)+og('Smaller airports',x=>x[2]<10000);}
+const AI=c=>AIRPORTS.findIndex(x=>x[0]===c);opt($('wx'),WX.map(w=>w[0]));opt($('wnd'),WIND.map(w=>w[0]));
+const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* 2025 day by day rates, 3 days before to 3 days after */
+const TH=[[21.82,1.06],[17.92,0.22],[22.07,0.30],[7.45,0.15],[15.55,0.34],[33.06,8.37],[46.89,3.85]];
+const XM=[[18.63,0.47],[23.07,0.47],[16.09,0.54],[12.33,0.59],[31.55,6.00],[38.35,4.08],[40.32,3.30]];
+const pd=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const nthDow=(y,mo,dow,n)=>{const f=new Date(y,mo,1);return new Date(y,mo,1+((dow-f.getDay()+7)%7)+7*(n-1))};
+const lastMon=(y,mo)=>{const l=new Date(y,mo+1,0);return new Date(y,mo,l.getDate()-((l.getDay()+6)%7))};
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const off=n=>n===0?'on the day':n<0?`${-n} day${n<-1?'s':''} before`:`${n} day${n>1?'s':''} after`;
+const holiday=dt=>{
+  const y=dt.getFullYear();
+  let n=diff(dt,nthDow(y,10,4,4));if(Math.abs(n)<=3)return{day:true,name:'Thanksgiving',label:`${off(n)} Thanksgiving`,r:TH[n+3],calm:TH[3][0]};
+  n=diff(dt,new Date(y,11,25));if(Math.abs(n)<=3)return{day:true,name:'Christmas',label:`${off(n)} Christmas`,r:XM[n+3],calm:XM[3][0]};
+  const P=[['New Year',diff(dt,new Date(y,0,1)),[22.36,0.62]],['New Year',diff(dt,new Date(y+1,0,1)),[22.36,0.62]],['Memorial Day',diff(dt,lastMon(y,4)),[21.77,0.53]],['Independence Day',diff(dt,new Date(y,6,4)),[27.33,1.65]],['Labor Day',diff(dt,nthDow(y,8,1,1)),[17.01,0.79]]];
+  const h=P.find(x=>Math.abs(x[1])<=3);return h?{day:false,name:h[0],label:`${h[0]} week`,r:h[2]}:null;
+};
+const lg=p=>{p=Math.min(99,Math.max(.05,p));return Math.log(p/(100-p))},il=x=>100/(1+Math.exp(-x));
+const combine=(F,i,base)=>il(lg(base)+F.reduce((t,x)=>t+lg(x[i])-lg(x[i+2]??base),0));
+let st={apt:-1,air:2,date:'2026-12-27',hr:18,wx:0,wnd:0};
+try{const sv=JSON.parse(localStorage.getItem('ba777chk2')||'null');if(sv&&pd(sv.date))st={...st,...sv};if(!AIRPORTS[st.apt])st.apt=-1;if(!WIND[st.wnd])st.wnd=0}catch(e){}
+const PRE=[{apt:AI('ATL'),air:0,date:'2026-11-29',hr:12,wx:0,wnd:0},{apt:-1,air:1,date:'2027-09-14',hr:6,wx:0,wnd:0},{apt:AI('ORD'),air:3,date:'2027-01-12',hr:8,wx:7,wnd:3}];
+const sync=()=>{['apt','air','date','hr','wx','wnd'].forEach(k=>$(k).value=st[k]);render()};
+const render=()=>{
+  $('hrOut').textContent=hl(+st.hr);
+  const dt=pd(st.date)||pd('2026-12-27'),a=AIR[st.air],w=WX[st.wx],dw=dt.getDay(),mo=dt.getMonth(),hol=holiday(dt);
+  const ds=`${DN[dw].slice(0,3)}, ${MS[mo]} ${dt.getDate()}, ${dt.getFullYear()}`;
+  $('dOut').innerHTML='';$('dOut').append(DN[dw]);
+  if(hol){const t=document.createElement('span');t.className='tag';t.textContent=hol.name;$('dOut').append(t)}
+  const ap=AIRPORTS[st.apt];
+  const F=[];if(ap){const k=500,n=ap[2],sm=(r,b)=>(r*n+b*k)/(n+k);
+    F.push(['Departure airport',`${ap[1]} (${ap[0]}), ${n.toLocaleString('en-US')} flights${n<1000?'; few flights, so the estimate leans toward the average':''}`,ap[3],ap[4]]);F.est=[sm(ap[3],BASE),sm(ap[4],1.47)];}
+  F.push(['Departure time',hl(+st.hr),HD[st.hr],HC[st.hr]],['Weather',w[0],w[1],w[2]]);
+  const wn=WIND[st.wnd];if(st.wnd>0)F.push(['Wind','Up to '+wn[0],wn[1],wn[2],WIND[0][1],WIND[0][2]]);
+  F.push(['Airline',a[1],a[2],a[3]]);
+  if(hol&&hol.day)F.push(['Holiday',`${ds}, ${hol.label}`,hol.r[0],hol.r[1]]);
+  else{
+    F.push(hol?['Holiday period',`${ds}, ${hol.label}`,hol.r[0],hol.r[1]]:['Month',MN[mo],MD[mo],MC[mo]]);
+    F.push(['Day of the week',DN[dw],DW[dw][1],DW[dw][2]]);
+  }
+  const G=F.map(x=>x.slice());if(F.est){G[0][2]=F.est[0];G[0][3]=F.est[1]}
+  const ed=combine(G,2,BASE),ec=combine(G,3,1.47);
+  const top=[...F].sort((x,y)=>(y[2]-(y[4]??BASE))-(x[2]-(x[4]??BASE)))[0],above=F.filter(x=>x[2]>(x[4]??BASE)+1).length;
+  $('rbig').textContent=ed.toFixed(1)+'%';
+  $('rname').textContent=`About ${ec.toFixed(1)}% chance of cancellation`;
+  $('rtop').textContent=top[2]>(top[4]??BASE)+1?`Biggest factor: ${top[0].startsWith('Holiday')?hol.label:top[0].toLowerCase()+', '+top[1]}`:'None of your choices is well above average';
+  const r=$('rstat');
+  if(ed<BASE){r.className='stat lo';r.textContent='Below average'}else if(ed<BASE*1.5){r.className='stat md';r.textContent='Above average'}else{r.className='stat hi';r.textContent='High risk'}
+  $('rows').innerHTML=F.map(x=>`<div class="frow"><div class="n">${x[0]}<small>${x[1]}</small><div class="bt"><i style="width:${x[2]/80*100}%;background:${shade(x[2],60)}"></i><s style="left:${(x[4]??BASE)/80*100}%"></s></div></div><span class="bv">${f2(x[2])}%</span><span class="bv c">${f2(x[3])}%</span></div>`).join('');
+  const sw=[];
+  let bh=5;for(let h=5;h<24;h++)if(HD[h]<HD[bh])bh=h;
+  if(HD[st.hr]-HD[bh]>1)sw.push([HD[st.hr]-HD[bh],`Leave at ${hl(bh)} instead of ${hl(+st.hr)}: ${f2(HD[bh])}% delayed`]);
+  if(hol&&hol.day){if(hol.r[0]-hol.calm>1)sw.push([hol.r[0]-hol.calm,`Fly on ${hol.name} Day itself: ${f2(hol.calm)}% delayed in 2025`])}
+  else{const bd=DW.reduce((b,x)=>x[1]<b[1]?x:b);if(DW[dw][1]-bd[1]>1)sw.push([DW[dw][1]-bd[1],`Fly on a ${bd[0]} instead of a ${DN[dw]}: ${f2(bd[1])}% delayed`])}
+  const ba=AIR.reduce((b,x)=>x[2]<b[2]?x:b);if(a[2]-ba[2]>1)sw.push([a[2]-ba[2],`Compare ${ba[1]} if it flies your route: ${f2(ba[2])}% delayed`]);
+  if(st.wnd===4)sw.push([98,`Wind of 45 mph or more: about ${f2(wn[2])}% of flights were cancelled even on dry days`]);
+  if(st.wx>=7)sw.push([99,`Snow of 1 inch or more: buy a flexible fare; ${f2(w[2])}% of these flights were cancelled`]);
+  $('swaps').innerHTML=sw.length?sw.sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>`<li>${x[1]}</li>`).join(''):'<li>This is already one of the lowest risk setups in our data.</li>';
+  try{localStorage.setItem('ba777chk2',JSON.stringify(st))}catch(e){}
+};
+$('air').addEventListener('input',e=>{st.air=+e.target.value;render()});
+$('apt').addEventListener('input',e=>{st.apt=+e.target.value;render()});
+$('hr').addEventListener('input',e=>{st.hr=+e.target.value;render()});
+$('wx').addEventListener('input',e=>{st.wx=+e.target.value;render()});
+$('wnd').addEventListener('input',e=>{st.wnd=+e.target.value;render()});
+$('date').addEventListener('change',e=>{if(pd(e.target.value)){st.date=e.target.value;render()}});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st={...PRE[+b.dataset.p]};sync()});
+sync();
+
+/* story slots: live Tableau stories scaled to fit the page width */
+const art='<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="4" y="38" width="16" height="22" rx="3" fill="#9cc4ff"/><rect x="26" y="26" width="16" height="34" rx="3" fill="#5d9cff"/><rect x="48" y="30" width="16" height="30" rx="3" fill="#2f7bf0"/><rect x="70" y="14" width="16" height="46" rx="3" fill="#0b57d0"/><rect x="92" y="4" width="16" height="56" rx="3" fill="#062b73"/></svg>';
+const VIEWS='https://public.tableau.com/views/2025USFlightDisruptions-TravelersandAirlines-TeamB05/';
+const fit=box=>{const vs=box.querySelector('.vs');if(!vs)return;const W=+box.dataset.w,H=+box.dataset.h,bw=box.clientWidth;if(!bw)return;
+  const sc=Math.min(1,bw/W);vs.style.width=W+'px';vs.style.height=H+'px';vs.style.transform=`scale(${sc})`;vs.style.left=Math.max(0,(bw-W*sc)/2)+'px';box.style.height=Math.ceil(H*sc)+'px'};
+const roV=new ResizeObserver(es=>es.forEach(e=>fit(e.target)));
+const setSize=(box,w,h)=>{box.dataset.w=w;box.dataset.h=h;const v=box.querySelector('tableau-viz');if(v){v.setAttribute('width',w+'px');v.setAttribute('height',h+'px')}fit(box)};
+const iframeFallback=(box,st)=>{const vs=box.querySelector('.vs');vs.innerHTML='';const f=document.createElement('iframe');f.src=VIEWS+st.view+'?:showVizHome=no&:embed=y&:toolbar=no&:tabs=no';f.title=st.name;f.allowFullscreen=true;vs.appendChild(f);fit(box)};
+Object.entries(STORIES).forEach(([k,st])=>{
+  const box=$('f-'+k);$('o-'+k).href=st.url;
+  if(!EMBED){box.innerHTML=`<a class="cover" href="${st.url}" target="_blank" rel="noopener">${art}<b>${st.name}</b><span>Interactive Tableau dashboard by Team B05</span><em>Open in Tableau Public</em></a>`;return}
+  box.innerHTML=`<div class="vload">Loading the ${st.name} from Tableau Public</div><div class="vs"></div>`;
+  box.dataset.w=1200;box.dataset.h=900;roV.observe(box);
+  const vs=box.querySelector('.vs');
+  if(!window.customElements){iframeFallback(box,st);return}
+  const v=document.createElement('tableau-viz');
+  v.setAttribute('src',VIEWS+st.view);v.setAttribute('toolbar','hidden');v.setAttribute('hide-tabs','');
+  v.setAttribute('width','1200px');v.setAttribute('height','900px');
+  v.addEventListener('firstinteractive',async()=>{
+    box.querySelector('.vload')?.remove();
+    try{const sz=v.workbook.activeSheet.size;const m=sz&&(sz.maxSize||sz.minSize);if(m&&m.width>0&&m.height>0)setSize(box,m.width,m.height)}catch(e){}
+  });
+  vs.appendChild(v);fit(box);
+  customElements.whenDefined('tableau-viz').catch(()=>{});
+  setTimeout(()=>{if(!customElements.get('tableau-viz'))iframeFallback(box,st)},8000);
+});
+}
+</script>
+</body>
+</html>
